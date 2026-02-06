@@ -1,0 +1,377 @@
+{% extends "layout.html" %}
+{% block title %}Add Member - {{ policy.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('member.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('member.view_policy', policy_id=policy.id) }}" class="text-decoration-none">{{ policy.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Add Member</li>
+            </ol>
+        </nav>
+
+        <div class="card border-0 shadow-lg" style="border-radius: 1.5rem; overflow: hidden;">
+            <div class="card-header border-0 p-4" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3">
+                        <i class="fas fa-user-plus fs-4 text-white"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 text-white fw-bold">Add Family Member</h4>
+                        <small class="text-white opacity-75">Policy: {{ policy.name }} ({{ policy.policy_number }})</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <!-- Info Alert -->
+                <div class="alert alert-info border-0 mb-4" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-radius: 1rem;">
+                    <div class="d-flex gap-3">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-lightbulb fs-4 text-primary"></i>
+                        </div>
+                        <div>
+                            <h6 class="alert-heading fw-bold text-primary mb-2">Important Guidelines</h6>
+                            <ul class="mb-0 text-dark small">
+                                <li>You can add up to <strong>14 additional members</strong> (15 total including policy holder)</li>
+                                <li>Monthly premiums are calculated automatically based on age and remain fixed</li>
+                                <li>Valid ID document upload is required for compliance</li>
+                                <li>Members cannot be removed once added (only marked inactive upon claim)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Premium Bands Visualization -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3 text-uppercase text-muted small tracking-wide">
+                        <i class="fas fa-tags me-2"></i>Premium Structure
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm hover-scale" style="background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%); border-radius: 1rem;">
+                                <div class="card-body text-center p-3">
+                                    <div class="mb-2">
+                                        <span class="badge bg-success bg-opacity-25 text-success px-3 py-2">Ages 0-21</span>
+                                    </div>
+                                    <h3 class="mb-1 text-success fw-bold">R50<span class="fs-6 text-muted">/mo</span></h3>
+                                    <small class="text-muted">Children & Young Adults</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm hover-scale" style="background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%); border-radius: 1rem;">
+                                <div class="card-body text-center p-3">
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary bg-opacity-25 text-primary px-3 py-2">Ages 22-65</span>
+                                    </div>
+                                    <h3 class="mb-1 text-primary fw-bold">R100<span class="fs-6 text-muted">/mo</span></h3>
+                                    <small class="text-muted">Working Age Adults</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm hover-scale" style="background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%); border-radius: 1rem;">
+                                <div class="card-body text-center p-3">
+                                    <div class="mb-2">
+                                        <span class="badge bg-warning bg-opacity-25 text-warning px-3 py-2">Ages 66+</span>
+                                    </div>
+                                    <h3 class="mb-1 text-warning fw-bold">R150<span class="fs-6 text-muted">/mo</span></h3>
+                                    <small class="text-muted">Senior Citizens</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Member Form -->
+                <form method="POST" enctype="multipart/form-data" id="memberForm" class="needs-validation" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Personal Information Section -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3 text-uppercase text-muted small tracking-wide">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.first_name(class="form-control" + (" is-invalid" if form.first_name.errors else ""), placeholder="First Name", id="firstName") }}
+                                    <label for="firstName"><i class="fas fa-user me-2 text-muted"></i>First Name</label>
+                                </div>
+                                {% for error in form.first_name.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.last_name(class="form-control" + (" is-invalid" if form.last_name.errors else ""), placeholder="Last Name", id="lastName") }}
+                                    <label for="lastName"><i class="fas fa-user me-2 text-muted"></i>Last Name</label>
+                                </div>
+                                {% for error in form.last_name.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Identity & Age Section -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3 text-uppercase text-muted small tracking-wide">
+                            <i class="fas fa-id-card me-2"></i>Identity & Age Verification
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.id_number(class="form-control" + (" is-invalid" if form.id_number.errors else ""), placeholder="ID Number", id="idNumber", maxlength="13") }}
+                                    <label for="idNumber"><i class="fas fa-fingerprint me-2 text-muted"></i>SA ID Number</label>
+                                </div>
+                                <div class="form-text ms-1">
+                                    <small class="text-muted">13-digit South African ID number</small>
+                                </div>
+                                {% for error in form.id_number.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.date_of_birth(class="form-control" + (" is-invalid" if form.date_of_birth.errors else ""), id="dateOfBirth") }}
+                                    <label for="dateOfBirth"><i class="fas fa-calendar-alt me-2 text-muted"></i>Date of Birth</label>
+                                </div>
+                                <div class="form-text ms-1">
+                                    <small class="text-muted">Determines premium band automatically</small>
+                                </div>
+                                {% for error in form.date_of_birth.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Relationship & Documents Section -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3 text-uppercase text-muted small tracking-wide">
+                            <i class="fas fa-file-contract me-2"></i>Relationship & Documentation
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.relationship(class="form-select" + (" is-invalid" if form.relationship.errors else ""), id="relationship") }}
+                                    <label for="relationship"><i class="fas fa-people-arrows me-2 text-muted"></i>Relationship</label>
+                                </div>
+                                {% for error in form.relationship.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold text-muted small ms-1">ID Document Upload</label>
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text bg-light"><i class="fas fa-file-upload text-muted"></i></span>
+                                        {{ form.id_document(class="form-control" + (" is-invalid" if form.id_document.errors else ""), accept=".pdf,.png,.jpg,.jpeg") }}
+                                    </div>
+                                    <div class="form-text ms-1">
+                                        <small class="text-muted">PDF, PNG, or JPG (max 16MB)</small>
+                                    </div>
+                                    {% for error in form.id_document.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Live Premium Calculator -->
+                    <div class="card border-0 mb-4 overflow-hidden" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-radius: 1rem;">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="bg-success bg-opacity-25 rounded-circle p-3 flex-shrink-0">
+                                        <i class="fas fa-calculator fs-4 text-success"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold text-dark">Calculated Monthly Premium</h6>
+                                        <p class="mb-0 text-muted small" id="premiumDetails">Enter date of birth to calculate</p>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <h3 class="mb-0 fw-bold text-success" id="premiumAmount">-</h3>
+                                    <small class="text-muted" id="premiumBand">per month</small>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-3 border-top border-success border-opacity-25" id="premiumBreakdown" style="display: none;">
+                                <div class="row text-center small">
+                                    <div class="col-4">
+                                        <span class="text-muted d-block">Age Band</span>
+                                        <strong class="text-dark" id="ageBandText">-</strong>
+                                    </div>
+                                    <div class="col-4">
+                                        <span class="text-muted d-block">Current Age</span>
+                                        <strong class="text-dark" id="currentAgeText">-</strong>
+                                    </div>
+                                    <div class="col-4">
+                                        <span class="text-muted d-block">Policy Type</span>
+                                        <strong class="text-dark">{{ policy.policy_type|title }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="d-flex gap-3 flex-wrap">
+                        {{ form.submit(class="btn btn-primary btn-lg flex-fill hover-lift", value="Add Member to Policy") }}
+                        <a href="{{ url_for('member.view_policy', policy_id=policy.id) }}" 
+                           class="btn btn-outline-secondary btn-lg hover-lift">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Help Card -->
+        <div class="card border-0 mt-4 bg-light" style="border-radius: 1rem;">
+            <div class="card-body p-4">
+                <div class="d-flex gap-3">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-question-circle fs-2 text-primary opacity-50"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-2">Need Help?</h6>
+                        <p class="mb-2 text-muted small">Make sure you have the member's valid South African ID document ready. The ID number must match the uploaded document exactly.</p>
+                        <a href="#" class="text-decoration-none small fw-semibold">View Documentation Requirements <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Enhanced Premium Calculator
+    function calculatePremium() {
+        const dobInput = document.getElementById('dateOfBirth');
+        const premiumAmount = document.getElementById('premiumAmount');
+        const premiumBand = document.getElementById('premiumBand');
+        const premiumDetails = document.getElementById('premiumDetails');
+        const premiumBreakdown = document.getElementById('premiumBreakdown');
+        const ageBandText = document.getElementById('ageBandText');
+        const currentAgeText = document.getElementById('currentAgeText');
+        
+        if (!dobInput.value) {
+            premiumAmount.textContent = '-';
+            premiumBand.textContent = 'per month';
+            premiumDetails.textContent = 'Enter date of birth to calculate premium';
+            premiumBreakdown.style.display = 'none';
+            return;
+        }
+        
+        const dob = new Date(dobInput.value);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const monthDiff = today.getMonth() - dob.getMonth();
+        
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+            age--;
+        }
+        
+        // Validation
+        if (age < 0) {
+            premiumAmount.textContent = 'Invalid';
+            premiumAmount.className = 'mb-0 fw-bold text-danger';
+            premiumDetails.textContent = 'Date of birth cannot be in the future';
+            premiumBreakdown.style.display = 'none';
+            return;
+        }
+        
+        if (age > 120) {
+            premiumAmount.textContent = 'Invalid';
+            premiumAmount.className = 'mb-0 fw-bold text-danger';
+            premiumDetails.textContent = 'Please enter a valid date of birth';
+            premiumBreakdown.style.display = 'none';
+            return;
+        }
+        
+        let premium = 150;
+        let band = 'Senior (66+)';
+        let bandClass = 'text-warning';
+        
+        if (age <= 21) {
+            premium = 50;
+            band = 'Youth (0-21)';
+            bandClass = 'text-success';
+        } else if (age <= 65) {
+            premium = 100;
+            band = 'Adult (22-65)';
+            bandClass = 'text-primary';
+        }
+        
+        // Update UI with animation
+        premiumAmount.style.opacity = '0';
+        setTimeout(() => {
+            premiumAmount.textContent = 'R' + premium.toFixed(2);
+            premiumAmount.className = 'mb-0 fw-bold ' + bandClass;
+            premiumAmount.style.opacity = '1';
+        }, 150);
+        
+        premiumBand.textContent = 'per month';
+        premiumDetails.innerHTML = '<span class="fw-semibold">Premium calculated</span> based on age band';
+        
+        // Show breakdown
+        premiumBreakdown.style.display = 'block';
+        ageBandText.textContent = band;
+        ageBandText.className = 'fw-bold ' + bandClass;
+        currentAgeText.textContent = age + ' years';
+        
+        // Visual feedback on input
+        dobInput.classList.add('is-valid');
+    }
+    
+    // Real-time calculation
+    const dobInput = document.getElementById('dateOfBirth');
+    dobInput.addEventListener('change', calculatePremium);
+    dobInput.addEventListener('blur', calculatePremium);
+    
+    // Form validation enhancement
+    const form = document.getElementById('memberForm');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+    
+    // File input enhancement
+    const fileInput = document.querySelector('input[type="file"]');
+    fileInput.addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+            // Create or update file name display
+            let fileLabel = this.nextElementSibling;
+            if (!fileLabel || !fileLabel.classList.contains('file-selected')) {
+                fileLabel = document.createElement('small');
+                fileLabel.className = 'file-selected text-success d-block mt-1';
+                this.parentNode.appendChild(fileLabel);
+            }
+            fileLabel.innerHTML = '<i class="fas fa-check-circle me-1"></i>' + fileName;
+        }
+    });
+    
+    // Initial calculation if date is pre-filled (e.g., from validation error)
+    document.addEventListener('DOMContentLoaded', function() {
+        if (dobInput.value) {
+            calculatePremium();
+        }
+    });
+</script>
+{% endblock %}

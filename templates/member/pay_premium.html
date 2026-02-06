@@ -1,0 +1,293 @@
+{% extends "layout.html" %}
+{% block title %}Pay Premium - {{ policy.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-9">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center mb-3" 
+                 style="width: 72px; height: 72px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); 
+                        border-radius: 50%; color: white; font-size: 1.75rem; box-shadow: var(--shadow-lg);">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <h2 class="fw-bold mb-2">Premium Payment</h2>
+            <p class="text-muted mb-0">{{ policy.name }} <span class="badge bg-secondary ms-2">{{ policy.policy_number }}</span></p>
+        </div>
+
+        <!-- Balance Status Card -->
+        <div class="card mb-4 border-0 shadow-lg hover-lift" style="border-radius: var(--radius-xl); overflow: hidden;">
+            <div class="card-body p-0">
+                <div class="row g-0">
+                    <div class="col-md-6 p-4 {% if current_user.virtual_balance >= total_premium %}bg-success{% else %}bg-danger{% endif %} text-white d-flex align-items-center">
+                        <div class="w-100">
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fas fa-wallet fs-1 opacity-75"></i>
+                                <div>
+                                    <small class="opacity-75 d-block">Your Current Balance</small>
+                                    <h3 class="mb-0 fw-bold">R{{ "%.2f"|format(current_user.virtual_balance) }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 p-4 d-flex align-items-center" 
+                         style="background: {% if current_user.virtual_balance >= total_premium %}#f0fdf4{% else %}#fef2f2{% endif %};">
+                        <div class="w-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-muted">Premium Due:</span>
+                                <span class="fs-4 fw-bold text-dark">R{{ "%.2f"|format(total_premium) }}</span>
+                            </div>
+                            {% if current_user.virtual_balance >= total_premium %}
+                                <div class="d-flex align-items-center text-success fw-semibold">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <span>Sufficient Funds Available</span>
+                                </div>
+                            {% else %}
+                                <div class="d-flex align-items-center text-danger fw-semibold mb-2">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <span>Insufficient Balance</span>
+                                </div>
+                                <a href="{{ url_for('member.deposit') }}" class="btn btn-warning btn-sm w-100 mt-2">
+                                    <i class="fas fa-plus-circle me-1"></i> Deposit R{{ "%.2f"|format(total_premium - current_user.virtual_balance) }}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Premium Breakdown -->
+            <div class="col-lg-7">
+                <div class="card h-100 border-0 shadow-sm hover-lift" style="border-radius: var(--radius-xl);">
+                    <div class="card-header bg-white border-bottom pt-4 pb-3 px-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-list-alt text-primary"></i>
+                            <h5 class="mb-0 fw-bold">Premium Breakdown</h5>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">Member</th>
+                                        <th class="text-center">Age Band</th>
+                                        <th class="text-end pe-4">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for member in policy.members if member.is_active %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" 
+                                                         style="width: 44px; height: 44px; background: linear-gradient(135deg, #3b82f6, #0d9488);">
+                                                        {{ member.first_name[0] }}{{ member.last_name[0] }}
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold">{{ member.get_full_name() }}</div>
+                                                    <small class="text-muted">{{ member.relationship|title }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            {% if member.monthly_premium == 50 %}
+                                                <span class="badge bg-primary">0-21 yrs</span>
+                                            {% elif member.monthly_premium == 100 %}
+                                                <span class="badge bg-success">22-65 yrs</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">66+ yrs</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end pe-4 fw-bold">R{{ "%.2f"|format(member.monthly_premium) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot class="bg-light">
+                                    <tr>
+                                        <td colspan="2" class="ps-4 fw-bold">Total Monthly Premium</td>
+                                        <td class="text-end pe-4">
+                                            <span class="fs-4 fw-bold text-primary">R{{ "%.2f"|format(total_premium) }}</span>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <div class="alert alert-info border-0 m-4" style="background: #f0f9ff; border-radius: var(--radius-lg);">
+                            <div class="d-flex gap-3">
+                                <i class="fas fa-info-circle text-primary mt-1"></i>
+                                <div>
+                                    <h6 class="alert-heading fw-bold text-primary mb-1">How Premiums Work</h6>
+                                    <p class="mb-0 small text-muted">
+                                        Premiums are calculated based on age when adding members and remain fixed. 
+                                        Auto-deduction ensures you never miss a payment.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Payment Action -->
+            <div class="col-lg-5">
+                <!-- Payment Form -->
+                <div class="card border-0 shadow-sm mb-4 hover-lift" style="border-radius: var(--radius-xl);">
+                    <div class="card-header bg-white border-bottom pt-4 pb-3 px-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-cog text-primary"></i>
+                            <h5 class="mb-0 fw-bold">Payment Options</h5>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if current_user.virtual_balance >= total_premium %}
+                            <form method="POST" id="premiumForm">
+                                {{ form.hidden_tag() }}
+                                
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold">{{ form.enable_auto_deduction.label }}</label>
+                                    {{ form.enable_auto_deduction(class="form-select form-select-lg", style="border-radius: var(--radius-lg);") }}
+                                    {% if form.enable_auto_deduction.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.enable_auto_deduction.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="payment-option-visual mb-4 p-3 rounded-3" id="paymentVisual" 
+                                     style="background: #f8fafc; border: 2px solid var(--border-color); transition: all 0.3s;">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="flex-shrink-0">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                                                 id="optionIcon" style="width: 50px; height: 50px; background: #e2e8f0;">
+                                                <i class="fas fa-coins fs-4 text-muted" id="optionIconInner"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1 fw-bold" id="optionTitle">One-Time Payment</h6>
+                                            <p class="mb-0 small text-muted" id="optionDesc">Pay this month only. Next payment manual.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg hover-lift" id="payBtn">
+                                        <i class="fas fa-check-circle me-2"></i>Confirm Payment
+                                    </button>
+                                    <a href="{{ url_for('member.view_policy', policy_id=policy.id) }}" 
+                                       class="btn btn-outline-secondary hover-lift">
+                                        <i class="fas fa-arrow-left me-2"></i>Back to Policy
+                                    </a>
+                                </div>
+                            </form>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <div class="mb-3 mx-auto d-flex align-items-center justify-content-center" 
+                                     style="width: 80px; height: 80px; background: #fef2f2; border-radius: 50%;">
+                                    <i class="fas fa-exclamation-triangle text-danger fs-2"></i>
+                                </div>
+                                <h5 class="text-danger mb-2">Insufficient Funds</h5>
+                                <p class="text-muted mb-4">
+                                    You need <strong>R{{ "%.2f"|format(total_premium - current_user.virtual_balance) }}</strong> more to complete this payment.
+                                </p>
+                                <a href="{{ url_for('member.deposit') }}" class="btn btn-warning btn-lg w-100 hover-lift">
+                                    <i class="fas fa-wallet me-2"></i>Deposit Now
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Payment Schedule -->
+                <div class="card border-0 shadow-sm" 
+                     style="border-radius: var(--radius-xl); background: linear-gradient(145deg, #f8fafc, #f1f5f9);">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="fas fa-calendar-alt text-primary"></i>Payment Schedule
+                        </h6>
+                        
+                        <div class="schedule-item mb-3 p-3 bg-white rounded-3 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-muted small">Current Due Date</span>
+                                <span class="badge bg-warning text-dark">Due</span>
+                            </div>
+                            <div class="fw-bold fs-5 text-primary">
+                                {{ policy.next_payment_date.strftime('%d %B %Y') }}
+                            </div>
+                        </div>
+
+                        <div class="schedule-item mb-3 p-3 bg-white rounded-3 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-muted small">After This Payment</span>
+                                <i class="fas fa-arrow-right text-success"></i>
+                            </div>
+                            <div class="fw-bold fs-5 text-success">
+                                {{ (policy.next_payment_date + days30).strftime('%d %B %Y') if days30 else policy.next_payment_date.strftime('%d %B %Y') }}
+                            </div>
+                        </div>
+
+                        <div class="schedule-item p-3 bg-white rounded-3 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted small">Auto-Deduction</span>
+                                <span class="badge rounded-pill {% if policy.auto_deduction %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if policy.auto_deduction %}<i class="fas fa-check me-1"></i> Enabled{% else %}Disabled{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('enable_auto_deduction');
+    const visual = document.getElementById('paymentVisual');
+    const iconDiv = document.getElementById('optionIcon');
+    const iconInner = document.getElementById('optionIconInner');
+    const title = document.getElementById('optionTitle');
+    const desc = document.getElementById('optionDesc');
+    const payBtn = document.getElementById('payBtn');
+
+    function updateVisual() {
+        if (!select) return;
+        
+        if (select.value === 'auto') {
+            visual.style.background = '#f0fdf4';
+            visual.style.borderColor = 'var(--success-color)';
+            iconDiv.style.background = 'var(--success-color)';
+            iconInner.className = 'fas fa-sync-alt fs-4 text-white';
+            title.textContent = 'Auto-Deduction Enabled';
+            desc.textContent = 'Premium will be automatically deducted monthly. Never miss a payment.';
+            payBtn.innerHTML = '<i class="fas fa-sync me-2"></i>Enable & Pay';
+            payBtn.classList.remove('btn-primary');
+            payBtn.classList.add('btn-success');
+        } else {
+            visual.style.background = '#f8fafc';
+            visual.style.borderColor = 'var(--border-color)';
+            iconDiv.style.background = '#e2e8f0';
+            iconInner.className = 'fas fa-coins fs-4 text-muted';
+            title.textContent = 'One-Time Payment';
+            desc.textContent = 'Pay this month only. Next payment must be made manually.';
+            payBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Confirm Payment';
+            payBtn.classList.remove('btn-success');
+            payBtn.classList.add('btn-primary');
+        }
+    }
+
+    if (select) {
+        select.addEventListener('change', updateVisual);
+        updateVisual();
+    }
+});
+</script>
+{% endblock %}

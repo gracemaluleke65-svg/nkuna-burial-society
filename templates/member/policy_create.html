@@ -1,0 +1,270 @@
+{% extends "layout.html" %}
+{% block title %}Create Policy - Nkuna Burial Society{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-lg" style="border-radius: var(--radius-2xl); overflow: hidden;">
+            <!-- Header -->
+            <div class="card-header border-0 p-4" 
+                 style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 1rem;">
+                        <i class="fas fa-file-contract fa-2x text-white"></i>
+                    </div>
+                    <div class="text-white">
+                        <h3 class="mb-1 fw-bold">Create New Policy</h3>
+                        <p class="mb-0 opacity-75">Set up coverage for you and your family</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <!-- Info Alert -->
+                <div class="alert border-0 mb-4" 
+                     style="background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%); border-radius: var(--radius-lg);">
+                    <div class="d-flex gap-3">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-lightbulb text-warning fa-lg"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-2 text-primary">How It Works</h6>
+                            <ul class="mb-0 small text-dark">
+                                <li class="mb-1">You'll be automatically added as the policy holder</li>
+                                <li class="mb-1">Add up to <strong>14 additional family members</strong></li>
+                                <li class="mb-1">Premiums calculated automatically based on age bands</li>
+                                <li>Monthly payment = sum of all members' premiums</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" class="needs-validation" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Policy Name -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">{{ form.name.label }}</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fas fa-tag text-muted"></i>
+                            </span>
+                            {{ form.name(class="form-control border-start-0" + (" is-invalid" if form.name.errors else ""), 
+                                placeholder="e.g., My Family Cover") }}
+                        </div>
+                        <div class="form-text mt-2">
+                            <i class="fas fa-info-circle me-1 text-info"></i>
+                            Choose a descriptive name to easily identify this policy
+                        </div>
+                        {% if form.name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.name.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Coverage Type -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">{{ form.policy_type.label }}</label>
+                        {{ form.policy_type(class="form-select form-select-lg" + (" is-invalid" if form.policy_type.errors else "")) }}
+                        <div class="form-text mt-2">
+                            <i class="fas fa-shield-alt me-1 text-success"></i>
+                            Select the payout amount for claims under this policy
+                        </div>
+                        {% if form.policy_type.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.policy_type.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Coverage Cards -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold mb-3">Coverage Options</label>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="coverage-option card h-100 border-2 cursor-pointer hover-lift" data-value="basic" 
+                                     style="border-color: #3b82f6; border-radius: var(--radius-lg); cursor: pointer;">
+                                    <div class="card-body text-center p-3">
+                                        <div class="mb-2">
+                                            <span class="badge bg-light text-primary border">Basic</span>
+                                        </div>
+                                        <h4 class="mb-1 text-primary">R10,000</h4>
+                                        <small class="text-muted d-block">Standard</small>
+                                        <small class="text-success d-block mt-1">R9,000 payout*</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="coverage-option card h-100 border-2 cursor-pointer hover-lift position-relative" data-value="standard" 
+                                     style="border-color: var(--secondary-color); border-radius: var(--radius-lg);">
+                                    <div class="position-absolute top-0 start-50 translate-middle">
+                                        <span class="badge bg-warning text-dark">Popular</span>
+                                    </div>
+                                    <div class="card-body text-center p-3">
+                                        <div class="mb-2">
+                                            <span class="badge bg-light text-primary border">Standard</span>
+                                        </div>
+                                        <h4 class="mb-1 text-primary">R25,000</h4>
+                                        <small class="text-muted d-block">Enhanced</small>
+                                        <small class="text-success d-block mt-1">R22,500 payout*</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="coverage-option card h-100 border-2 cursor-pointer hover-lift" data-value="comprehensive" 
+                                     style="border-color: var(--accent-color); border-radius: var(--radius-lg);">
+                                    <div class="card-body text-center p-3">
+                                        <div class="mb-2">
+                                            <span class="badge bg-light text-warning border">Comprehensive</span>
+                                        </div>
+                                        <h4 class="mb-1 text-warning">R50,000</h4>
+                                        <small class="text-muted d-block">Maximum</small>
+                                        <small class="text-success d-block mt-1">R45,000 payout*</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-2 text-center">*After 10% admin fee deduction</small>
+                    </div>
+
+                    <!-- Premium Bands -->
+                    <div class="card border-0 mb-4" style="background: #f8fafc; border-radius: var(--radius-lg);">
+                        <div class="card-header bg-transparent border-0 pt-4 pb-2">
+                            <h6 class="mb-0 fw-bold"><i class="fas fa-calculator me-2 text-primary"></i>Premium Calculation</h6>
+                        </div>
+                        <div class="card-body pt-0">
+                            <div class="row g-3">
+                                <div class="col-4">
+                                    <div class="text-center p-3 bg-white rounded-3 shadow-sm h-100">
+                                        <div class="mb-2">
+                                            <i class="fas fa-child text-info fa-lg"></i>
+                                        </div>
+                                        <h6 class="mb-1 small fw-bold">Ages 0-21</h6>
+                                        <h5 class="mb-0 text-success">R50<span class="fs-6 text-muted">/mo</span></h5>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-center p-3 bg-white rounded-3 shadow-sm h-100">
+                                        <div class="mb-2">
+                                            <i class="fas fa-user text-primary fa-lg"></i>
+                                        </div>
+                                        <h6 class="mb-1 small fw-bold">Ages 22-65</h6>
+                                        <h5 class="mb-0 text-success">R100<span class="fs-6 text-muted">/mo</span></h5>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-center p-3 bg-white rounded-3 shadow-sm h-100">
+                                        <div class="mb-2">
+                                            <i class="fas fa-user-plus text-secondary fa-lg"></i>
+                                        </div>
+                                        <h6 class="mb-1 small fw-bold">Ages 66+</h6>
+                                        <h5 class="mb-0 text-success">R150<span class="fs-6 text-muted">/mo</span></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="alert alert-primary border-0 mb-4" 
+                         style="background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); border-radius: var(--radius-lg);">
+                        <h6 class="fw-bold mb-3"><i class="fas fa-clipboard-check me-2"></i>Policy Summary</h6>
+                        <div class="row g-2 small">
+                            <div class="col-6">
+                                <span class="text-muted">Max Members:</span>
+                                <span class="fw-semibold float-end">15</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted">Claim Fee:</span>
+                                <span class="fw-semibold float-end">10%</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted">Auto-renewal:</span>
+                                <span class="fw-semibold float-end text-success">Monthly</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted">Approval:</span>
+                                <span class="fw-semibold float-end text-success">Automatic</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-grid gap-3">
+                        {{ form.submit(class="btn btn-primary btn-lg hover-lift py-3", value="Create Policy Now") }}
+                        <a href="{{ url_for('member.dashboard') }}" class="btn btn-outline-secondary py-3">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Coverage option selection
+    document.querySelectorAll('.coverage-option').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.coverage-option').forEach(c => {
+                c.style.background = '';
+                c.style.transform = '';
+                c.style.boxShadow = '';
+            });
+            
+            this.style.background = 'linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%)';
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = '0 10px 25px -5px rgba(13, 148, 136, 0.3)';
+            
+            const select = document.getElementById('policy_type');
+            if (select) {
+                select.value = this.dataset.value;
+                select.dispatchEvent(new Event('change'));
+            }
+        });
+    });
+
+    // Sync select with cards
+    const policySelect = document.getElementById('policy_type');
+    if (policySelect) {
+        policySelect.addEventListener('change', function() {
+            document.querySelectorAll('.coverage-option').forEach(c => {
+                c.style.background = '';
+                c.style.transform = '';
+                c.style.boxShadow = '';
+                
+                if (c.dataset.value === this.value) {
+                    c.style.background = 'linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%)';
+                    c.style.transform = 'translateY(-4px)';
+                    c.style.boxShadow = '0 10px 25px -5px rgba(13, 148, 136, 0.3)';
+                }
+            });
+        });
+        
+        policySelect.dispatchEvent(new Event('change'));
+    }
+
+    // Form validation
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+</script>
+{% endblock %}

@@ -1,0 +1,565 @@
+{% extends "layout.html" %}
+{% block title %}Register - Nkuna Burial Society{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-lg border-0 overflow-hidden" style="border-radius: 1.5rem;">
+            <!-- Card Header with Gradient -->
+            <div class="card-header border-0 p-4" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 1rem; backdrop-filter: blur(10px);">
+                        <i class="fas fa-user-plus text-white fa-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-white mb-0 fw-bold">Create Account</h4>
+                        <small class="text-white-50">Join our trusted burial society community</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <!-- Info Alert -->
+               <div class="alert border-0 mb-4" style="background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%); border-left: 4px solid var(--primary-color); border-radius: var(--radius-lg);">
+    <div class="d-flex">
+        <div class="flex-shrink-0">
+            <i class="fas fa-shield-alt text-primary fa-lg mt-1"></i>
+        </div>
+        <div class="flex-grow-1 ms-3">
+            <h6 class="alert-heading fw-bold text-primary mb-2">Important Security Notice</h6>
+            <ul class="mb-0 small text-dark">
+                <li class="mb-1"><strong>This is a prototype project</strong> for demonstration purposes only</li>
+            </ul>
+        </div>
+    </div>
+</div>
+                
+                <form method="POST" id="registrationForm" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Personal Information Section -->
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-3 tracking-wide">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{{ form.first_name.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </span>
+                                    {{ form.first_name(class="form-control border-start-0" + (" is-invalid" if form.first_name.errors else ""), placeholder="Shichabo", id="first_name") }}
+                                </div>
+                                {% if form.first_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.first_name.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{{ form.last_name.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </span>
+                                    {{ form.last_name(class="form-control border-start-0" + (" is-invalid" if form.last_name.errors else ""), placeholder="Nkuna", id="last_name") }}
+                                </div>
+                                {% if form.last_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.last_name.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Section -->
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-3 tracking-wide">
+                            <i class="fas fa-address-card me-2"></i>Contact & Identification
+                        </h6>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{{ form.email.label }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-envelope text-muted"></i>
+                                </span>
+                                {{ form.email(class="form-control border-start-0" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com", id="email") }}
+                            </div>
+                            <div class="form-text small text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>Used for login and secure notifications
+                            </div>
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.email.errors %}
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-7">
+                                <label class="form-label fw-semibold">{{ form.id_number.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-id-card text-muted"></i>
+                                    </span>
+                                    {{ form.id_number(class="form-control border-start-0" + (" is-invalid" if form.id_number.errors else ""), placeholder="0000000000000", id="id_number", maxlength="13") }}
+                                    <span class="input-group-text bg-light border-start-0" id="idValidationIcon" style="display: none;">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                    </span>
+                                </div>
+                                <div class="form-text small text-muted">
+                                    13-digit South African ID number
+                                </div>
+                                {% if form.id_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.id_number.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">{{ form.phone_number.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-phone text-muted"></i>
+                                    </span>
+                                    {{ form.phone_number(class="form-control border-start-0" + (" is-invalid" if form.phone_number.errors else ""), placeholder="0821234567", id="phone_number", maxlength="10") }}
+                                    <span class="input-group-text bg-light border-start-0" id="phoneValidationIcon" style="display: none;">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                    </span>
+                                </div>
+                                <div class="form-text small text-muted">
+                                    10 digits, starts with 0
+                                </div>
+                                {% if form.phone_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.phone_number.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <label class="form-label fw-semibold">{{ form.address.label }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-home text-muted"></i>
+                                </span>
+                                {{ form.address(class="form-control border-start-0" + (" is-invalid" if form.address.errors else ""), placeholder="123 Main Street, Johannesburg, Gauteng", id="address") }}
+                            </div>
+                            {% if form.address.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.address.errors %}
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Security Section -->
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-3 tracking-wide">
+                            <i class="fas fa-lock me-2"></i>Security
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{{ form.password.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-lock text-muted"></i>
+                                    </span>
+                                    {{ form.password(class="form-control border-start-0" + (" is-invalid" if form.password.errors else ""), placeholder="••••••••", id="password") }}
+                                    <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text small">
+                                    <div class="d-flex align-items-center gap-2 mt-1">
+                                        <div class="progress flex-grow-1" style="height: 4px;">
+                                            <div class="progress-bar" id="passwordStrengthBar" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <small id="passwordStrengthText" class="text-muted"></small>
+                                    </div>
+                                </div>
+                                {% if form.password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.password.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{{ form.confirm_password.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-lock text-muted"></i>
+                                    </span>
+                                    {{ form.confirm_password(class="form-control border-start-0" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="••••••••", id="confirm_password") }}
+                                    <span class="input-group-text bg-light border-start-0" id="passwordMatchIcon" style="display: none;">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                    </span>
+                                </div>
+                                <div class="form-text small text-muted" id="passwordMatchText">
+                                    Re-enter your password
+                                </div>
+                                {% if form.confirm_password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.confirm_password.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="card bg-light border-0 mb-4" style="border-radius: var(--radius-lg);">
+                        <div class="card-body p-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="termsCheck" required style="width: 1.2em; height: 1.2em; cursor: pointer;">
+                                <label class="form-check-label ms-2" for="termsCheck" style="cursor: pointer;">
+                                    I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal" class="fw-semibold text-decoration-none">Terms and Conditions</a> and <a href="#" class="fw-semibold text-decoration-none">Privacy Policy</a>
+                                </label>
+                                <div class="invalid-feedback mt-2" id="termsFeedback" style="display: none;">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>You must agree to the terms and conditions to proceed
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary btn-lg hover-lift", value="Create Account", id="submitBtn") }}
+                        <div class="text-center mt-3">
+                            <span class="text-muted">Already have an account?</span>
+                            <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none ms-1 hover-underline">Sign in here</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms and Conditions Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-xl" style="border-radius: var(--radius-xl);">
+            <div class="modal-header border-0" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+                <h5 class="modal-title text-white fw-bold" id="termsModalLabel">
+                    <i class="fas fa-file-contract me-2"></i>Terms and Conditions
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="accordion" id="termsAccordion">
+                    <div class="accordion-item border-0 mb-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                1. Platform Overview
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body text-muted">
+                                The Nkuna Burial Society Platform is a digital platform for managing burial society policies, members, and claims. By registering, you enter into a legally binding agreement with Nkuna Burial Society.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item border-0 mb-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                2. Fees and Payments
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body">
+                                <p class="text-muted">By registering, you agree to the following fee structure:</p>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item px-0"><i class="fas fa-check text-success me-2"></i><strong>R250</strong> one-time joining fee (deducted from first deposit)</li>
+                                    <li class="list-group-item px-0"><i class="fas fa-check text-success me-2"></i><strong>5%</strong> admin fee on all deposits</li>
+                                    <li class="list-group-item px-0"><i class="fas fa-check text-success me-2"></i><strong>10%</strong> admin fee on claim payouts</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item border-0 mb-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                3. Claims Process
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body text-muted">
+                                Claims are automatically approved and paid immediately upon submission, minus the 10% admin fee. Valid documentation including death certificates is required for all claims.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item border-0 mb-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                                4. Member Responsibilities
+                            </button>
+                        </h2>
+                        <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body">
+                                <ul class="text-muted mb-0">
+                                    <li>Providing accurate personal information</li>
+                                    <li>Keeping contact details up to date</li>
+                                    <li>Paying premiums on time</li>
+                                    <li>Providing valid documentation when required</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item border-0">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive">
+                                5. Data Privacy & Security
+                            </button>
+                        </h2>
+                        <div id="collapseFive" class="accordion-collapse collapse" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body text-muted">
+                                We store your personal information securely using industry-standard encryption. Your data is only used for platform operations and is never sold to third parties.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+                    <i class="fas fa-check me-2"></i>I Understand
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ID Number Validation
+    const idField = document.getElementById('id_number');
+    const idIcon = document.getElementById('idValidationIcon');
+    
+    idField.addEventListener('input', function() {
+        // Remove non-digits
+        this.value = this.value.replace(/\D/g, '');
+        
+        const idNumber = this.value;
+        
+        if (idNumber.length === 13) {
+            // Basic SA ID validation (Luhn algorithm could be added here)
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+            idIcon.style.display = 'flex';
+        } else if (idNumber.length > 0) {
+            this.classList.add('is-invalid');
+            this.classList.remove('is-valid');
+            idIcon.style.display = 'none';
+        } else {
+            this.classList.remove('is-invalid', 'is-valid');
+            idIcon.style.display = 'none';
+        }
+    });
+
+    // Phone Number Validation
+    const phoneField = document.getElementById('phone_number');
+    const phoneIcon = document.getElementById('phoneValidationIcon');
+    
+    phoneField.addEventListener('input', function() {
+        // Remove non-digits
+        this.value = this.value.replace(/\D/g, '');
+        
+        const phoneNumber = this.value;
+        
+        if (phoneNumber.length === 10 && phoneNumber.startsWith('0')) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+            phoneIcon.style.display = 'flex';
+        } else if (phoneNumber.length > 0) {
+            this.classList.add('is-invalid');
+            this.classList.remove('is-valid');
+            phoneIcon.style.display = 'none';
+        } else {
+            this.classList.remove('is-invalid', 'is-valid');
+            phoneIcon.style.display = 'none';
+        }
+    });
+
+    // Password Strength Indicator
+    const passwordField = document.getElementById('password');
+    const strengthBar = document.getElementById('passwordStrengthBar');
+    const strengthText = document.getElementById('passwordStrengthText');
+    
+    passwordField.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        
+        if (password.length >= 8) strength++;
+        if (password.length >= 12) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        
+        let width = '0%';
+        let color = '';
+        let text = '';
+        
+        switch(strength) {
+            case 0:
+            case 1:
+                width = '20%';
+                color = '#dc2626';
+                text = 'Weak';
+                break;
+            case 2:
+                width = '40%';
+                color = '#ea580c';
+                text = 'Fair';
+                break;
+            case 3:
+                width = '60%';
+                color = '#ca8a04';
+                text = 'Good';
+                break;
+            case 4:
+                width = '80%';
+                color = '#16a34a';
+                text = 'Strong';
+                break;
+            case 5:
+                width = '100%';
+                color = '#059669';
+                text = 'Excellent';
+                break;
+        }
+        
+        strengthBar.style.width = width;
+        strengthBar.style.backgroundColor = color;
+        strengthText.textContent = text;
+        strengthText.style.color = color;
+        
+        checkPasswordMatch();
+    });
+
+    // Password Visibility Toggle
+    document.getElementById('togglePassword').addEventListener('click', function() {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        this.querySelector('i').classList.toggle('fa-eye');
+        this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    // Password Match Validation
+    const confirmPasswordField = document.getElementById('confirm_password');
+    const matchIcon = document.getElementById('passwordMatchIcon');
+    const matchText = document.getElementById('passwordMatchText');
+    
+    function checkPasswordMatch() {
+        const password = passwordField.value;
+        const confirm = confirmPasswordField.value;
+        
+        if (confirm.length === 0) {
+            confirmPasswordField.classList.remove('is-invalid', 'is-valid');
+            matchIcon.style.display = 'none';
+            matchText.textContent = 'Re-enter your password';
+            matchText.className = 'form-text small text-muted';
+            return;
+        }
+        
+        if (password === confirm) {
+            confirmPasswordField.classList.remove('is-invalid');
+            confirmPasswordField.classList.add('is-valid');
+            matchIcon.style.display = 'flex';
+            matchText.textContent = 'Passwords match';
+            matchText.className = 'form-text small text-success';
+        } else {
+            confirmPasswordField.classList.add('is-invalid');
+            confirmPasswordField.classList.remove('is-valid');
+            matchIcon.style.display = 'none';
+            matchText.textContent = 'Passwords do not match';
+            matchText.className = 'form-text small text-danger';
+        }
+    }
+    
+    confirmPasswordField.addEventListener('input', checkPasswordMatch);
+
+    // Terms Validation
+    const termsCheck = document.getElementById('termsCheck');
+    const termsFeedback = document.getElementById('termsFeedback');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    termsCheck.addEventListener('change', function() {
+        if (this.checked) {
+            this.classList.remove('is-invalid');
+            termsFeedback.style.display = 'none';
+        }
+    });
+
+    // Form Submission
+    document.getElementById('registrationForm').addEventListener('submit', function(event) {
+        let isValid = true;
+        
+        // Check terms
+        if (!termsCheck.checked) {
+            termsCheck.classList.add('is-invalid');
+            termsFeedback.style.display = 'block';
+            isValid = false;
+        }
+        
+        // Check ID
+        if (idField.value.length !== 13) {
+            idField.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        // Check phone
+        if (phoneField.value.length !== 10) {
+            phoneField.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        // Check password match
+        if (passwordField.value !== confirmPasswordField.value) {
+            confirmPasswordField.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            event.preventDefault();
+            // Scroll to first error
+            const firstError = document.querySelector('.is-invalid');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        } else {
+            // Show loading state
+            submitBtn.innerHTML = '<span class="loading me-2"></span>Creating Account...';
+            submitBtn.disabled = true;
+        }
+    });
+</script>
+{% endblock %}

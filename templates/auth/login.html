@@ -1,0 +1,136 @@
+{% extends "layout.html" %}
+{% block title %}Login - Nkuna Burial Society{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-6 col-lg-5">
+        <!-- Main Login Card -->
+        <div class="card border-0 shadow-xl" style="border-radius: 1.5rem; overflow: hidden;">
+            <div class="card-header text-center border-0 py-4" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center hover-scale" style="width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; color: white; font-size: 1.75rem; backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.3); cursor: default;">
+                    <i class="fas fa-sign-in-alt"></i>
+                </div>
+                <h3 class="fw-bold text-white mb-1">Welcome Back</h3>
+                <p class="text-white-50 mb-0 small">Sign in to manage your burial policies</p>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">{{ form.email.label }}</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fas fa-envelope text-muted"></i>
+                            </span>
+                            {{ form.email(class="form-control bg-light border-start-0 ps-0" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com") }}
+                        </div>
+                        {% if form.email.errors %}
+                            <div class="invalid-feedback d-block">
+                                <i class="fas fa-exclamation-circle me-1"></i>
+                                {% for error in form.email.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label fw-semibold mb-0">{{ form.password.label }}</label>
+                            <a href="#" class="small text-decoration-none" style="color: var(--secondary-color);">Forgot password?</a>
+                        </div>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fas fa-lock text-muted"></i>
+                            </span>
+                            {{ form.password(class="form-control bg-light border-start-0 ps-0" + (" is-invalid" if form.password.errors else ""), placeholder="••••••••") }}
+                            <button class="btn btn-outline-secondary border-start-0 bg-light" type="button" onclick="togglePassword()" style="border-color: #dee2e6;">
+                                <i class="fas fa-eye text-muted" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                        {% if form.password.errors %}
+                            <div class="invalid-feedback d-block">
+                                <i class="fas fa-exclamation-circle me-1"></i>
+                                {% for error in form.password.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid mb-4">
+                        {{ form.submit(class="btn btn-primary btn-lg hover-lift", value="Sign In Securely") }}
+                    </div>
+                </form>
+
+                <div class="position-relative text-center mb-4">
+                    <hr class="border-secondary opacity-25">
+                    <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">or</span>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-muted mb-3">Don't have an account?</p>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary w-100 hover-lift">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Accounts Card -->
+       
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Toggle password visibility
+    function togglePassword() {
+        const passwordInput = document.querySelector('input[type="password"]');
+        const toggleIcon = document.getElementById('toggleIcon');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.remove('fa-eye');
+            toggleIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+        }
+    }
+
+    // Copy to clipboard function
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            // Show toast notification
+            showToast('Copied to clipboard!');
+        }).catch(err => {
+            console.error('Failed to copy:', err);
+        });
+    }
+
+    // Simple toast notification
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'position-fixed top-0 end-0 m-3 alert alert-success alert-dismissible fade show';
+        toast.style.zIndex = '9999';
+        toast.style.minWidth = '200px';
+        toast.innerHTML = `
+            <i class="fas fa-check-circle me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 2000);
+    }
+
+    // Auto-fill demo credentials on double click of the card
+    document.querySelector('.card:last-child').addEventListener('dblclick', function() {
+        document.querySelector('input[name="email"]').value = 'admin@nkuna.com';
+        document.querySelector('input[name="password"]').value = 'admin123';
+        showToast('Demo credentials auto-filled!');
+    });
+</script>
+{% endblock %}
