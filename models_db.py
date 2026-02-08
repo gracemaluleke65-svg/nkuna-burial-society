@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 class UserModel(UserMixin, db.Model):
     """User model (both members and admin)"""
-    __tablename__ = 'users'
+    __tablename__ = 'nkbs_users'  # PREFIX: nkbs_
     
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
@@ -46,15 +46,15 @@ class UserModel(UserMixin, db.Model):
 
 class PolicyModel(db.Model):
     """Insurance policy model"""
-    __tablename__ = 'policies'
+    __tablename__ = 'nkbs_policies'  # PREFIX: nkbs_
     
     id = db.Column(db.Integer, primary_key=True)
     policy_number = db.Column(db.String(20), unique=True, nullable=False, index=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('nkbs_users.id'), nullable=False, index=True)
     
     # Policy details
     name = db.Column(db.String(100), nullable=False)
-    policy_type = db.Column(db.String(20), nullable=False)  # basic, standard, comprehensive
+    policy_type = db.Column(db.String(20), nullable=False)
     coverage_amount = db.Column(db.Float, nullable=False)
     
     # Payment tracking
@@ -80,17 +80,17 @@ class PolicyModel(db.Model):
 
 class CoveredMemberModel(db.Model):
     """Member covered under a policy"""
-    __tablename__ = 'covered_members'
+    __tablename__ = 'nkbs_covered_members'  # PREFIX: nkbs_
     
     id = db.Column(db.Integer, primary_key=True)
-    policy_id = db.Column(db.Integer, db.ForeignKey('policies.id'), nullable=False, index=True)
+    policy_id = db.Column(db.Integer, db.ForeignKey('nkbs_policies.id'), nullable=False, index=True)
     
     # Personal details
     first_name = db.Column(db.String(50), nullable=False)
     last_name = db.Column(db.String(50), nullable=False)
     id_number = db.Column(db.String(13), nullable=False, index=True)
     date_of_birth = db.Column(db.Date, nullable=False)
-    relationship = db.Column(db.String(20), nullable=False)  # spouse, child, parent, sibling
+    relationship = db.Column(db.String(20), nullable=False)
     
     # Financial
     monthly_premium = db.Column(db.Float, nullable=False)
@@ -99,9 +99,9 @@ class CoveredMemberModel(db.Model):
     is_active = db.Column(db.Boolean, default=True)
     has_claim = db.Column(db.Boolean, default=False)
     
-    # Documents - CRITICAL FIX: Store file data in database for free tier persistence
-    id_document_path = db.Column(db.String(200))  # Keep for backward compatibility
-    id_document_data = db.Column(db.LargeBinary)  # Store actual file bytes
+    # Documents
+    id_document_path = db.Column(db.String(200))
+    id_document_data = db.Column(db.LargeBinary)
     id_document_filename = db.Column(db.String(200))
     id_document_mimetype = db.Column(db.String(100))
     
@@ -116,16 +116,16 @@ class CoveredMemberModel(db.Model):
 
 class ClaimModel(db.Model):
     """Claim model - always approved automatically"""
-    __tablename__ = 'claims'
+    __tablename__ = 'nkbs_claims'  # PREFIX: nkbs_
     
     id = db.Column(db.Integer, primary_key=True)
     claim_number = db.Column(db.String(20), unique=True, nullable=False, index=True)
     
     # References
-    policy_id = db.Column(db.Integer, db.ForeignKey('policies.id'), nullable=False, index=True)
-    member_id = db.Column(db.Integer, db.ForeignKey('covered_members.id'), nullable=False, index=True)
+    policy_id = db.Column(db.Integer, db.ForeignKey('nkbs_policies.id'), nullable=False, index=True)
+    member_id = db.Column(db.Integer, db.ForeignKey('nkbs_covered_members.id'), nullable=False, index=True)
     
-    # Deceased details (auto-filled from member)
+    # Deceased details
     deceased_name = db.Column(db.String(100), nullable=False)
     deceased_id_number = db.Column(db.String(13), nullable=False)
     deceased_age = db.Column(db.Integer, nullable=False)
@@ -135,7 +135,7 @@ class ClaimModel(db.Model):
     cause_of_death = db.Column(db.String(200))
     place_of_death = db.Column(db.String(200))
     
-    # Documents - CRITICAL FIX: Store file data in database
+    # Documents
     death_certificate_path = db.Column(db.String(200))
     death_certificate_data = db.Column(db.LargeBinary)
     death_certificate_filename = db.Column(db.String(200))
@@ -157,13 +157,13 @@ class ClaimModel(db.Model):
 
 class TransactionModel(db.Model):
     """Transaction history for auditing"""
-    __tablename__ = 'transactions'
+    __tablename__ = 'nkbs_transactions'  # PREFIX: nkbs_
     
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('nkbs_users.id'), nullable=False, index=True)
     
     # Transaction details
-    transaction_type = db.Column(db.String(20), nullable=False, index=True)  # deposit, claim_payout, premium_payment, joining_fee
+    transaction_type = db.Column(db.String(20), nullable=False, index=True)
     reference = db.Column(db.String(50), nullable=False, index=True)
     description = db.Column(db.String(200))
     
