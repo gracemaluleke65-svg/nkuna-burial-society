@@ -1,31 +1,36 @@
 from datetime import datetime
+from extensions import db
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 
-# We'll import db inside the functions that need it
-# This avoids circular imports
-
-class User(UserMixin):
+class UserModel(UserMixin, db.Model):
     """User model (both members and admin)"""
+    __tablename__ = 'nbs_users'  # CHANGED from 'users'
     
-    # We'll define __init__ and other methods, but table creation
-    # will be handled separately
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    password_hash = db.Column(db.String(256), nullable=False)
+    first_name = db.Column(db.String(50), nullable=False)
+    last_name = db.Column(db.String(50), nullable=False)
+    id_number = db.Column(db.String(13), unique=True, nullable=False, index=True)
+    phone_number = db.Column(db.String(10), nullable=False)
+    address = db.Column(db.String(200))
     
-    def __init__(self, **kwargs):
-        self.id = kwargs.get('id')
-        self.email = kwargs.get('email', '')
-        self.password_hash = kwargs.get('password_hash', '')
-        self.first_name = kwargs.get('first_name', '')
-        self.last_name = kwargs.get('last_name', '')
-        self.id_number = kwargs.get('id_number', '')
-        self.phone_number = kwargs.get('phone_number', '')
-        self.address = kwargs.get('address', '')
-        self.virtual_balance = kwargs.get('virtual_balance', 0.00)
-        self.registration_fee_paid = kwargs.get('registration_fee_paid', False)
-        self.is_admin = kwargs.get('is_admin', False)
-        self.is_active = kwargs.get('is_active', True)
-        self.created_at = kwargs.get('created_at', datetime.utcnow())
-        self.updated_at = kwargs.get('updated_at', datetime.utcnow())
+    # Financial
+    virtual_balance = db.Column(db.Float, default=0.00)
+    registration_fee_paid = db.Column(db.Boolean, default=False)
+    
+    # Permissions
+    is_admin = db.Column(db.Boolean, default=False)
+    is_active = db.Column(db.Boolean, default=True)
+    
+    # Timestamps
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    policies = db.relationship('PolicyModel', backref='holder', lazy='dynamic', cascade='all, delete-orphan')
+    transactions = db.relationship('TransactionModel', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -39,45 +44,69 @@ class User(UserMixin):
     def __repr__(self):
         return f'<User {self.email}>'
 
-class Policy:
+class PolicyModel(db.Model):
     """Insurance policy model"""
+    __tablename__ = 'nbs_policies'  # CHANGED from 'policies'
     
-    def __init__(self, **kwargs):
-        self.id = kwargs.get('id')
-        self.policy_number = kwargs.get('policy_number', '')
-        self.user_id = kwargs.get('user_id')
-        self.name = kwargs.get('name', '')
-        self.policy_type = kwargs.get('policy_type', '')
-        self.coverage_amount = kwargs.get('coverage_amount', 0.00)
-        self.monthly_premium = kwargs.get('monthly_premium', 0.00)
-        self.next_payment_date = kwargs.get('next_payment_date')
-        self.auto_deduction = kwargs.get('auto_deduction', False)
-        self.is_active = kwargs.get('is_active', True)
-        self.created_at = kwargs.get('created_at', datetime.utcnow())
+    id = db.Column(db.Integer, primary_key=True)
+    policy_number = db.Column(db.String(20), unique=True, nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('nbs_users.id'), nullable=False, index=True)  # CHANGED FK
+    
+    # Policy details
+    name = db.Column(db.String(100), nullable=False)
+    policy_type = db.Column(db.String(20), nullable=False)
+    coverage_amount = db.Column(db.Float, nullable=False)
+    
+    # Payment tracking
+    monthly_premium = db.Column(db.Float, default=0.00)
+    next_payment_date = db.Column(db.Date, nullable=False, index=True)
+    auto_deduction = db.Column(db.Boolean, default=False)
+    
+    # Status
+    is_active = db.Column(db.Boolean, default=True)
+    
+    # Timestamps
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    members = db.relationship('CoveredMemberModel', backref='policy', lazy='dynamic', cascade='all, delete-orphan')
+    claims = db.relationship('ClaimModel', backref='policy', lazy='dynamic', cascade='all, delete-orphan')
     
     def get_total_members(self):
-        # This will be implemented when we have the database
-        return 0
+        return self.members.filter_by(is_active=True).count()
     
     def __repr__(self):
         return f'<Policy {self.policy_number}>'
 
-class CoveredMember:
+class CoveredMemberModel(db.Model):
     """Member covered under a policy"""
+    __tablename__ = 'nbs_covered_members'  # CHANGED from 'covered_members'
     
-    def __init__(self, **kwargs):
-        self.id = kwargs.get('id')
-        self.policy_id = kwargs.get('policy_id')
-        self.first_name = kwargs.get('first_name', '')
-        self.last_name = kwargs.get('last_name', '')
-        self.id_number = kwargs.get('id_number', '')
-        self.date_of_birth = kwargs.get('date_of_birth')
-        self.relationship = kwargs.get('relationship', '')
-        self.monthly_premium = kwargs.get('monthly_premium', 0.00)
-        self.is_active = kwargs.get('is_active', True)
-        self.has_claim = kwargs.get('has_claim', False)
-        self.id_document_path = kwargs.get('id_document_path', '')
-        self.created_at = kwargs.get('created_at', datetime.utcnow())
+    id = db.Column(db.Integer, primary_key=True)
+    policy_id = db.Column(db.Integer, db.ForeignKey('nbs_policies.id'), nullable=False, index=True)  # CHANGED FK
+    
+    # Personal details
+    first_name = db.Column(db.String(50), nullable=False)
+    last_name = db.Column(db.String(50), nullable=False)
+    id_number = db.Column(db.String(13), nullable=False, index=True)
+    date_of_birth = db.Column(db.Date, nullable=False)
+    relationship = db.Column(db.String(20), nullable=False)
+    
+    # Financial
+    monthly_premium = db.Column(db.Float, nullable=False)
+    
+    # Status
+    is_active = db.Column(db.Boolean, default=True)
+    has_claim = db.Column(db.Boolean, default=False)
+    
+    # Documents
+    id_document_path = db.Column(db.String(200))
+    id_document_data = db.Column(db.LargeBinary)
+    id_document_filename = db.Column(db.String(200))
+    id_document_mimetype = db.Column(db.String(100))
+    
+    # Timestamps
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     def get_full_name(self):
         return f"{self.first_name} {self.last_name}"
@@ -85,43 +114,67 @@ class CoveredMember:
     def __repr__(self):
         return f'<CoveredMember {self.id_number}>'
 
-class Claim:
+class ClaimModel(db.Model):
     """Claim model - always approved automatically"""
+    __tablename__ = 'nbs_claims'  # CHANGED from 'claims'
     
-    def __init__(self, **kwargs):
-        self.id = kwargs.get('id')
-        self.claim_number = kwargs.get('claim_number', '')
-        self.policy_id = kwargs.get('policy_id')
-        self.member_id = kwargs.get('member_id')
-        self.deceased_name = kwargs.get('deceased_name', '')
-        self.deceased_id_number = kwargs.get('deceased_id_number', '')
-        self.deceased_age = kwargs.get('deceased_age', 0)
-        self.date_of_death = kwargs.get('date_of_death')
-        self.cause_of_death = kwargs.get('cause_of_death', '')
-        self.place_of_death = kwargs.get('place_of_death', '')
-        self.death_certificate_path = kwargs.get('death_certificate_path', '')
-        self.coverage_amount = kwargs.get('coverage_amount', 0.00)
-        self.admin_fee = kwargs.get('admin_fee', 0.00)
-        self.net_payout = kwargs.get('net_payout', 0.00)
-        self.created_at = kwargs.get('created_at', datetime.utcnow())
+    id = db.Column(db.Integer, primary_key=True)
+    claim_number = db.Column(db.String(20), unique=True, nullable=False, index=True)
+    
+    # References
+    policy_id = db.Column(db.Integer, db.ForeignKey('nbs_policies.id'), nullable=False, index=True)  # CHANGED FK
+    member_id = db.Column(db.Integer, db.ForeignKey('nbs_covered_members.id'), nullable=False, index=True)  # CHANGED FK
+    
+    # Deceased details
+    deceased_name = db.Column(db.String(100), nullable=False)
+    deceased_id_number = db.Column(db.String(13), nullable=False)
+    deceased_age = db.Column(db.Integer, nullable=False)
+    
+    # Claim details
+    date_of_death = db.Column(db.Date, nullable=False)
+    cause_of_death = db.Column(db.String(200))
+    place_of_death = db.Column(db.String(200))
+    
+    # Documents
+    death_certificate_path = db.Column(db.String(200))
+    death_certificate_data = db.Column(db.LargeBinary)
+    death_certificate_filename = db.Column(db.String(200))
+    death_certificate_mimetype = db.Column(db.String(100))
+    
+    # Financials
+    coverage_amount = db.Column(db.Float, nullable=False)
+    admin_fee = db.Column(db.Float, nullable=False)
+    net_payout = db.Column(db.Float, nullable=False)
+    
+    # Timestamps
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    
+    # Relationship
+    member = db.relationship('CoveredMemberModel', backref='claims')
     
     def __repr__(self):
         return f'<Claim {self.claim_number}>'
 
-class Transaction:
+class TransactionModel(db.Model):
     """Transaction history for auditing"""
+    __tablename__ = 'nbs_transactions'  # CHANGED from 'transactions'
     
-    def __init__(self, **kwargs):
-        self.id = kwargs.get('id')
-        self.user_id = kwargs.get('user_id')
-        self.transaction_type = kwargs.get('transaction_type', '')
-        self.reference = kwargs.get('reference', '')
-        self.description = kwargs.get('description', '')
-        self.gross_amount = kwargs.get('gross_amount', 0.00)
-        self.admin_fee = kwargs.get('admin_fee', 0.00)
-        self.net_amount = kwargs.get('net_amount', 0.00)
-        self.balance_after = kwargs.get('balance_after', 0.00)
-        self.created_at = kwargs.get('created_at', datetime.utcnow())
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('nbs_users.id'), nullable=False, index=True)  # CHANGED FK
+    
+    # Transaction details
+    transaction_type = db.Column(db.String(20), nullable=False, index=True)
+    reference = db.Column(db.String(50), nullable=False, index=True)
+    description = db.Column(db.String(200))
+    
+    # Amounts
+    gross_amount = db.Column(db.Float, nullable=False)
+    admin_fee = db.Column(db.Float, default=0.00)
+    net_amount = db.Column(db.Float, nullable=False)
+    balance_after = db.Column(db.Float, nullable=False)
+    
+    # Timestamps
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
     
     def __repr__(self):
         return f'<Transaction {self.reference}>'

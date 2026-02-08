@@ -11,7 +11,7 @@ services:
         value: 3.11.0
       - key: DATABASE_URL
         fromDatabase:
-          name: nkuna-burial-db  # CHANGED: Create new database, don't reuse old one
+          name: bakers-lovers-db  # CHANGED: Use shared database (tables are prefixed)
           property: connectionString
       - key: SECRET_KEY
         generateValue: true
@@ -19,14 +19,9 @@ services:
         value: production
       - key: ADMIN_EMAIL
         value: admin@nkuna.com
-      # CRITICAL: Set this in Render dashboard after first deploy!
       - key: ADMIN_PASSWORD
         generateValue: true
-      # CRITICAL: Set this to keep sessions alive
       - key: PERMANENT_SESSION_LIFETIME
         value: "7"
 
-databases:
-  - name: nkuna-burial-db  # NEW database name
-    plan: free
-    ipAllowList: []  # Required for Render free tier
+# REMOVED the databases section - can't create multiple free databases
